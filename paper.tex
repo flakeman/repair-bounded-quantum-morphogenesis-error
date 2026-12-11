@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+
+\title{Repair Bounded Quantum Morphogenesis Error}
+\author{Vladimir Kulanov}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formalize a bound on the product of two nonnegative, integer-valued quantities called damage and quantum morphogenesis error. If each quantity is at most a repair capacity $R$, then their product is at most $R^2$. The result is proved in Lean 4 by rewriting the square as a product and applying monotonicity of multiplication on natural numbers. The terminology names the quantities in the model; the theorem itself is an arithmetic statement and does not establish a physical law or a quantum-mechanical effect.
+\end{abstract}
+
+\section{Introduction \& Motivation}
+
+A capacity bound can be used to check whether a proposed combined-error measure remains within a prescribed envelope. Here the combined measure is the product of damage and a quantity named quantum morphogenesis error. Bounding each factor by the same repair capacity gives a simple bound on that product.
+
+The purpose of the formalization is to verify this implication exactly, including the case of zero capacity. Lean 4 checks the proof against the stated assumptions and the arithmetic of natural numbers \cite{lean4}. No empirical interpretation of the variables is required for the proof. In particular, despite the name of one variable, no quantum state, measurement, or dynamical model is represented; standard treatments of quantum theory require substantially more structure \cite{nielsenchuang}.
+
+\section{Mathematical Model \& Definitions}
+
+Let $D,E,R\in\mathbb{N}$ denote damage, quantum morphogenesis error, and repair capacity, respectively. The model assumes
+$$
+D\leq R
+\qquad\text{and}\qquad
+E\leq R.
+$$
+Define the combined-error measure and its capacity envelope by
+$$
+M(D,E)=DE,
+\qquad
+B(R)=R^2.
+$$
+These are definitions of numerical measures, not claims that a particular physical process obeys them. Because the variables are natural numbers, multiplication is monotone in each argument.
+
+\section{Main Theorem \& Proof Sketch}
+
+\noindent\textbf{Theorem.} For all $D,E,R\in\mathbb{N}$,
+$$
+(D\leq R\ \land\ E\leq R)\ \Longrightarrow\ DE\leq R^2.
+$$
+
+\noindent\textbf{Proof sketch.} Rewrite $R^2$ as $R\cdot R$. Monotonicity of multiplication applied to $D\leq R$ and $E\leq R$ yields
+$$
+D\cdot E\leq R\cdot R=R^2.
+$$
+This argument also covers $R=0$: the assumptions then force $D=E=0$. \hfill$\square$
+
+\section{Formalization Architecture in Lean 4}
+
+The formalization uses Lean 4's natural numbers, their order and multiplication, and the identity for a square. It introduces no custom definitions or axioms. The complete contents of \texttt{Proof.lean} are:
+
+\begin{verbatim}
+import Lean
+
+theorem repair_bounded_quantum_morphogenesis_error_bound
+    (damage quantumMorphogenesisError repairCapacity : Nat)
+    (hd : damage ≤ repairCapacity)
+    (he : quantumMorphogenesisError ≤ repairCapacity) :
+    damage * quantumMorphogenesisError ≤ repairCapacity ^ 2 := by
+  rw [Nat.pow_two]
+  exact Nat.mul_le_mul hd he
+\end{verbatim}
+
+The command \texttt{rw [Nat.pow\_two]} changes the target's right-hand side from a square to a product. The term \texttt{Nat.mul\_le\_mul hd he} then proves the resulting inequality directly. This proof pattern illustrates how an informal monotonicity argument can be expressed as a short, kernel-checked Lean proof \cite{lean4}.
+
+\section{Examples \& Limitations}
+
+For $D=3$, $E=4$, and $R=5$, both assumptions hold and the conclusion reads $12\leq25$. At the boundary $D=E=R=5$, it reads $25\leq25$. The assumptions are essential to the general implication: with $D=6$, $E=5$, and $R=5$, the first assumption fails and the proposed conclusion $30\leq25$ is false.
+
+The theorem bounds only the defined product $DE$. It does not establish that damage or error is measured in natural-number units, that their product is a scientifically appropriate observable, or that repair capacity causes either quantity to decrease. Such claims would require additional definitions, assumptions, and evidence.
+
+\section{Verification \& Reproducibility}
+
+Save the displayed source as \texttt{Proof.lean} in a Lean 4 project whose Lake configuration includes that file as a build target. With a compatible Lean 4 toolchain installed, run:
+\begin{verbatim}
+lake build
+\end{verbatim}
+A successful build checks the theorem in that project. The displayed proof contains zero occurrences of \texttt{sorry} and relies on no admitted proposition. Build success is a reproducibility criterion, not a claim that a build was executed in the preparation of this paper.
+
+\section{References}
+
+\begin{thebibliography}{9}
+\bibitem{lean4}
+Leonardo de Moura and Sebastian Ullrich,
+``The Lean 4 Theorem Prover and Programming Language,''
+in \emph{Automated Deduction--CADE 28}, Lecture Notes in Computer Science,
+vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{nielsenchuang}
+Michael A. Nielsen and Isaac L. Chuang,
+\emph{Quantum Computation and Quantum Information},
+10th anniversary ed., Cambridge University Press, 2010.
+\end{thebibliography}
+
+\end{document}
